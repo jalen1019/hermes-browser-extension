@@ -110,6 +110,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   browserControlEnabled: false,
   browserControlScope: 'this-tab',
   browserControlPaused: false,
+  // Opt-in: skip the per-action approval card for page-editing actions in task
+  // tabs and in attached tabs. Sensitive fields stay blocked either way.
+  autoApproveTaskTabs: false,
   browserControlDeveloperMode: false,
   browserControlArtifactTransport: false,
   browserContextConsentLedger: Object.freeze({ version: 1, entries: Object.freeze({}) }),

@@ -56,13 +56,31 @@ function tabView(tab) {
 }
 
 const PAGE_ACTIONS = new Set([
-  'browser_back', 'browser_click', 'browser_fill', 'browser_navigate', 'browser_press',
+  'browser_back', 'browser_batch', 'browser_click', 'browser_fill', 'browser_navigate', 'browser_press',
   'browser_scroll', 'browser_scroll_to', 'browser_select', 'browser_snapshot', 'browser_type',
 ]);
 
 export const BACKGROUND_BROWSER_ACTIONS = [
   ...PAGE_ACTIONS, 'browser_tabs', 'browser_tab_create', 'browser_tab_group',
 ];
+
+// Batch steps a task tab may run: the individually available page actions, plus
+// hover only when Active task tabs make it available. Drag is never one of them.
+const BATCH_STEP_ACTIONS = new Set([
+  'back', 'click', 'fill', 'navigate', 'press', 'scroll', 'scroll_to', 'select', 'type',
+]);
+
+// The step of a batch that a task tab could not run on its own, or ''. Only the
+// top-level action is checked elsewhere, so a batch is checked here step by step.
+function unavailableBatchStep(args, activeTaskTabs) {
+  const steps = Array.isArray(args?.actions) ? args.actions : [];
+  for (const step of steps) {
+    const name = String(step?.action || '');
+    if (name === 'hover' && activeTaskTabs) continue;
+    if (!BATCH_STEP_ACTIONS.has(name)) return name || 'unknown';
+  }
+  return '';
+}
 
 export function createBackgroundTaskBrowser({ browserApi, connector, runtime, product, approvalSurface = null }) {
   const { tabs, windows, tabGroups, storage, alarms } = browserApi;
@@ -81,6 +99,8 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
   const windowLocks = new Map();
   // Read at connect time. Off is the original background-tab behavior.
   let activeTaskTabs = false;
+  // Opt-in. Off asks on the approval card for every page action in a task tab.
+  let autoApproveTaskTabs = false;
 
   function taskCapabilities() {
     return activeTaskTabs
@@ -375,6 +395,15 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     if (!PAGE_ACTIONS.has(action) && !(activeTaskTabs && (action === 'browser_screenshot' || action === 'browser_hover'))) {
       return failure('background_action_unavailable', 'This action is unavailable in background task tabs.');
     }
+    if (action === 'browser_batch') {
+      const step = unavailableBatchStep(args, activeTaskTabs);
+      if (step) {
+        return failure(
+          'background_action_unavailable',
+          `The batch step "${step}" is unavailable in background task tabs. Use individual page actions or manually attach a tab.`,
+        );
+      }
+    }
 
     const id = Number(args.tab_id ?? (state.tabs.has(state.lastTab) ? state.lastTab : state.tabs.keys().next().value));
     const lease = state.tabs.get(id);
@@ -405,7 +434,8 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
       const result = await runtime.execute({
         ...params, tab_id: id, frame_id: 0, document_generation: lease.document,
       }, {
-        scope, signal, backgroundTask: true, leasedTabIds: [id], ownedTabIds: [id],
+        scope, signal, backgroundTask: true, autoApprove: autoApproveTaskTabs,
+        leasedTabIds: [id], ownedTabIds: [id],
         onApprovalRequest: announceApproval,
         currentWindowId: tab.windowId,
         currentDocumentGeneration: () => lease.document,
@@ -476,6 +506,7 @@ export function createBackgroundTaskBrowser({ browserApi, connector, runtime, pr
     const consentIdentity = await backgroundBrowserConsentIdentity(settings);
     if (readRevision !== revision) return;
     activeTaskTabs = saved[ACTIVE_TASK_TABS] === true;
+    autoApproveTaskTabs = settings.autoApproveTaskTabs === true;
     const enabled = consentIdentity && saved[BACKGROUND_BROWSER_CONSENT] === consentIdentity;
     const nextRoute = enabled ? consentIdentity : null;
     if (nextRoute !== route) {

@@ -1287,6 +1287,18 @@
     "message": "Autorizar controle",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Deixe o Hermes clicar, digitar, escolher opções e navegar nas abas de tarefas que ele abriu sem perguntar a cada vez. Campos de senha, pagamento e código continuam bloqueados. As abas que você anexou por conta própria não são afetadas.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "Aprovar automaticamente ações nas abas de tarefas",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "Não foi possível salvar a aprovação automática para as abas de tarefas.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "Permita que as tarefas deste perfil local do Hermes, inclusive as de apps de mensagens, abram e controlem seus próprios grupos de abas do Chrome sem precisar vinculá-las.",
     "description": "Runtime interface message browser_control.background_help"

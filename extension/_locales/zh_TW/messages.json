@@ -1287,6 +1287,18 @@
     "message": "授權控制",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "允許 Hermes 在其開啟的工作分頁中直接點擊、輸入、選擇選項和導覽，無需每次都詢問。密碼、付款與驗證碼欄位仍會被封鎖。你自己附加的分頁不受影響。",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "自動核准工作分頁操作",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "無法儲存工作分頁的自動核准設定。",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "允許此本機 Hermes 設定檔的工作（包括通訊應用程式）開啟並控制自己的 Chrome 分頁群組，無需逐次連接。",
     "description": "Runtime interface message browser_control.background_help"

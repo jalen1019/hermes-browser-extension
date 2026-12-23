@@ -1287,6 +1287,18 @@
     "message": "Autorizar control",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Permite que Hermes haga clic, escriba, elija opciones y navegue en las pestañas de tareas que abrió sin preguntar cada vez. Los campos de contraseña, pago y código siguen bloqueados. Las pestañas que adjuntaste tú mismo no se ven afectadas.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "Aprobar automáticamente las acciones en las pestañas de tareas",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "No se pudo guardar la aprobación automática para las pestañas de tareas.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "Permite que las tareas de este perfil local de Hermes, incluidas las de apps de mensajería, abran y controlen sus propios grupos de pestañas de Chrome sin vincularlos.",
     "description": "Runtime interface message browser_control.background_help"

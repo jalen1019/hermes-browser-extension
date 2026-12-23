@@ -1089,6 +1089,80 @@ function initActiveTaskTabsSetting() {
   void render().catch(() => {});
 }
 initActiveTaskTabsSetting();
+
+function initAutoApproveTaskTabsSetting() {
+  const row = document.getElementById('autoApproveTaskTabsSetting');
+  const input = document.getElementById('autoApproveTaskTabsInput');
+  const status = document.getElementById('autoApproveTaskTabsStatus');
+  const storage = browserApi.storage?.local;
+  if (!row || !input || !status || !storage || !browserApi.tabGroups || !browserApi.debugger) return;
+
+  async function gatewaySupportsTasks(connection) {
+    try {
+      const url = new URL(connection.gatewayUrl);
+      url.pathname = url.pathname.replace(/\/+$/, '') + controllerProfilePath(COMPANION_STATUS_PATH, connection.activeProfile);
+      url.search = '';
+      url.hash = '';
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${connection.apiKey}` },
+        redirect: 'error',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(5000),
+      });
+      return response.ok && companionSupportsBackgroundTasks(parseCompanionStatusPayload(await response.json()));
+    } catch {
+      return false;
+    }
+  }
+
+  let renderRevision = 0;
+  async function render() {
+    const revision = ++renderRevision;
+    const stored = await storage.get([
+      'hermesBrowserSettings', SAVED_CONNECTION_SECRETS_STORAGE_KEY, BACKGROUND_BROWSER_CONSENT,
+    ]);
+    const connection = await hydrateHermesBrowserSettingsFromStorage(stored);
+    const consentIdentity = await backgroundBrowserConsentIdentity(connection);
+    if (revision !== renderRevision) return;
+    const available = Boolean(consentIdentity) && await gatewaySupportsTasks(connection);
+    if (revision !== renderRevision) return;
+    const saved = connection.autoApproveTaskTabs === true;
+    row.hidden = !available && !saved;
+    input.checked = saved;
+    input.disabled = !available && !saved;
+    if (available) status.textContent = '';
+    else if (!row.hidden) status.textContent = t('browser_control.background_unavailable');
+  }
+
+  input.addEventListener('change', async () => {
+    const checked = input.checked;
+    input.disabled = true;
+    try {
+      await mergePackedBrowserSettingsFromStorage((fresh) => ({ ...fresh, autoApproveTaskTabs: checked }));
+      // Keep the panel's own copy in step: the Settings form saves from this
+      // copy, and would otherwise write the old value back over the toggle.
+      settings = { ...settings, autoApproveTaskTabs: checked };
+      status.textContent = '';
+    } catch {
+      status.textContent = t('browser_control.auto_approve_save_error');
+      input.checked = !checked;
+      input.disabled = false;
+      return;
+    }
+    await render().catch(() => {});
+  });
+  browserApi.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && (
+      changes.hermesBrowserSettings || changes[SAVED_CONNECTION_SECRETS_STORAGE_KEY]
+      || changes[BACKGROUND_BROWSER_CONSENT]
+    )) {
+      void render().catch(() => {});
+    }
+  });
+  subscribeLocale(() => { void render().catch(() => {}); });
+  void render().catch(() => {});
+}
+initAutoApproveTaskTabsSetting();
 const dashboardFetch = createBackgroundLoopbackFetch({
   sendMessage: (message) => browserApi.runtime.sendMessage(message),
   fetchFn: globalThis.fetch?.bind(globalThis),

@@ -1287,6 +1287,18 @@
     "message": "제어 승인",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Hermes가 연 작업 탭에서 매번 묻지 않고 클릭, 입력, 옵션 선택, 탐색을 할 수 있게 합니다. 비밀번호, 결제, 코드 입력란은 계속 차단됩니다. 직접 연결한 탭은 영향을 받지 않습니다.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "작업 탭 작업 자동 승인",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "작업 탭의 자동 승인을 저장하지 못했습니다.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "메시지 앱에서 시작한 작업을 포함하여 이 로컬 Hermes 프로필의 작업이 연결 없이 자체 Chrome 탭 그룹을 열고 제어하도록 허용합니다.",
     "description": "Runtime interface message browser_control.background_help"

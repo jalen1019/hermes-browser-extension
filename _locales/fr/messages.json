@@ -1287,6 +1287,18 @@
     "message": "Autoriser le contrôle",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Autorisez Hermes à cliquer, saisir, choisir des options et naviguer dans les onglets de tâches qu’il a ouverts sans demander à chaque fois. Les champs de mot de passe, de paiement et de code restent bloqués. Les onglets que vous avez joints vous-même ne sont pas concernés.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "Approuver automatiquement les actions dans les onglets de tâches",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "Impossible d’enregistrer l’approbation automatique pour les onglets de tâches.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "Autoriser les tâches de ce profil Hermes local, y compris celles des applications de messagerie, à ouvrir et à contrôler leurs propres groupes d’onglets Chrome sans les rattacher.",
     "description": "Runtime interface message browser_control.background_help"

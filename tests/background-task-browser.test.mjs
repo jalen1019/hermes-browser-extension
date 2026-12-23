@@ -119,6 +119,65 @@ test('background tabs hide restricted metadata and lose control on debugger deta
   assert.equal(executions, 1);
 });
 
+test('a batch in a task tab cannot run steps that are unavailable there', async () => {
+  const settings = { connectionTransport: 'local-api', gatewayUrl: 'http://127.0.0.1:8642', apiKey: 'test-key' };
+  const started = deferred();
+  const opened = { id: 31, windowId: 1, status: 'complete', url: 'https://example.test/' };
+  const replies = new Map();
+  let receive;
+  const executed = [];
+  const controller = createBackgroundTaskBrowser({
+    browserApi: {
+      storage: { local: { get: async () => ({
+        hermesBrowserSettings: settings, [BACKGROUND_BROWSER_CONSENT]: await backgroundBrowserConsentIdentity(settings),
+      }) } },
+      alarms: { create() {}, clear() {} },
+      windows: { getLastFocused: async () => ({ id: 1, type: 'normal' }) },
+      tabs: {
+        create: async () => opened, group: async () => 2, update: async () => opened, get: async () => opened,
+      },
+      tabGroups: { update: async () => {} },
+    },
+    connector: {
+      async connect({ onFrame }) {
+        receive = onFrame;
+        return { send({ params }) { replies.get(params.command_id).resolve(params); } };
+      },
+    },
+    runtime: {
+      async execute(frame) {
+        executed.push(frame);
+        started.resolve();
+        return { ok: true, result: { status: 'done' } };
+      },
+    },
+  });
+  await controller.sync();
+  function command(id, action, args) {
+    const reply = deferred();
+    replies.set(id, reply);
+    receive({ method: 'browser.controller.command', params: {
+      command_id: id, background_session: 'session', action, arguments: args,
+    } });
+    return reply.promise;
+  }
+  const created = await command('create', 'browser_tab_create', { url: opened.url });
+  assert.equal(created.ok, true);
+  const dragged = await command('batch-drag', 'browser_batch', {
+    tab_id: opened.id, actions: [{ action: 'click', ref: '@e1' }, { action: 'drag', ref: '@e1', to_ref: '@e2' }],
+  });
+  assert.equal(dragged.ok, false);
+  assert.equal(dragged.error.code, 'background_action_unavailable');
+  assert.match(dragged.error.message, /"drag"/);
+  assert.equal(executed.length, 0);
+  const clicked = await command('batch-click', 'browser_batch', {
+    tab_id: opened.id, actions: [{ action: 'click', ref: '@e1' }],
+  });
+  assert.equal(clicked.ok, true);
+  assert.equal(executed.length, 1);
+  assert.equal(executed[0].action, 'browser_batch');
+});
+
 test('changing the API key disconnects background control until the new key is authorized', async () => {
   const settings = {
     connectionTransport: 'local-api', gatewayUrl: 'http://127.0.0.1:8642', activeProfile: 'default', apiKey: 'key-a',

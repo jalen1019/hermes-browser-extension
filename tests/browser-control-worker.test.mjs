@@ -100,6 +100,54 @@ async function ownedReady(worker, tabId, { windowId = null } = {}) {
   return { boot, documentGeneration: ready.documentGeneration };
 }
 
+test('autoApproveTaskTabs in settings lets an attached tab fill without an approval card', async () => {
+  const storage = memoryStorage({ hermesBrowserSettings: settings({ autoApproveTaskTabs: true }) });
+  const transport = connector();
+  const approvals = createBrowserControlApprovalStore();
+  let sideEffects = 0;
+  const scopes = [];
+  const refs = createBrowserControlRefStore();
+  const executor = createBrowserControlExecutor({
+    adapter: {
+      contract: { enabled: true, actions: ['browser_fill'] },
+      async inspect() { return { currentUrl: 'https://example.test/form' }; },
+      async execute() { sideEffects += 1; return { status: 'filled' }; },
+    },
+    approvals,
+    refs,
+  });
+  const worker = createControllerServiceWorker({
+    storageArea: storage.area,
+    connector: transport,
+    product: PRODUCT,
+    randomUUID: uuids(),
+    extensionOrigin: 'chrome-extension://fixture',
+    approvalStore: approvals,
+    executeBrowserCommand: (frame, context) => {
+      scopes.push(structuredClone(context.scope));
+      return executor.execute(frame, context);
+    },
+  });
+  await worker.boot();
+  const ready = await ownedReady(worker, 82);
+  const emitFill = (commandId) => transport.connections[0].emit({
+    method: 'browser.controller.command',
+    params: {
+      command_id: commandId, action: 'browser_fill',
+      arguments: { ref: '@e1', value: 'Christopher Adatan' }, tab_id: 82, document_generation: ready.documentGeneration,
+    },
+  });
+  // A probe call with no ref seeded yet: it fails on the ref, but the worker has
+  // already handed the executor its exact scope, which the seed below must match.
+  await emitFill('probe-scope');
+  await settle();
+  refs.replace({ ...scopes.at(-1), nodes: [{ role: 'textbox', name: 'Name', backendDOMNodeId: 7 }] });
+  await emitFill('auto-attached-fill');
+  await settle();
+  assert.equal(worker.status().pendingApproval, null);
+  assert.equal(sideEffects, 1);
+});
+
 async function waitingApprovalWorker() {
   const storage = memoryStorage({ hermesBrowserSettings: settings() });
   const transport = connector();

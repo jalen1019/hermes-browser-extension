@@ -442,6 +442,9 @@ export function createControllerServiceWorker({
         frameId,
         documentGeneration: authoritative,
       },
+      // Opt-in: the person turned off the per-action card for page-editing
+      // actions. Sensitive fields stay blocked by the executor either way.
+      autoApprove: settings?.autoApproveTaskTabs === true,
     };
   }
 

@@ -1287,6 +1287,18 @@
     "message": "Разрешить управление",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Разрешите Hermes нажимать, вводить текст, выбирать параметры и переходить по страницам во вкладках задач, которые он открыл, без запроса каждый раз. Поля паролей, платежей и кодов остаются заблокированными. Вкладки, которые вы прикрепили сами, это не затрагивает.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "Автоматически одобрять действия во вкладках задач",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "Не удалось сохранить автоматическое одобрение для вкладок задач.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "Разрешить задачам этого локального профиля Hermes, в том числе из мессенджеров, открывать собственные группы вкладок Chrome и управлять ими без подключения вкладок.",
     "description": "Runtime interface message browser_control.background_help"

@@ -1287,6 +1287,18 @@
     "message": "تفويض التحكم",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "اسمح لـ Hermes بالنقر والكتابة واختيار الخيارات والتنقل في علامات تبويب المهام التي فتحها دون السؤال في كل مرة. تبقى حقول كلمات المرور والدفع والرموز محظورة. لا تتأثر علامات التبويب التي أرفقتها بنفسك.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "الموافقة التلقائية على إجراءات علامات تبويب المهام",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "تعذر حفظ الموافقة التلقائية لعلامات تبويب المهام.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "اسمح لمهام ملف Hermes المحلي، بما فيها مهام تطبيقات المراسلة، بفتح مجموعات علامات تبويب Chrome الخاصة بها والتحكم فيها دون إرفاق.",
     "description": "Runtime interface message browser_control.background_help"

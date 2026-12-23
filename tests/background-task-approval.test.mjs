@@ -374,3 +374,181 @@ test('Pause on the Control card ends a background request too, without holding l
   assert.equal((await worker.handleMessage({ type: CONTROLLER_WORKER_MESSAGES.approvalReject, ...request }, TRUSTED)).ok, true);
   assert.equal((await next).ok, false);
 });
+
+function autoApproveExecutorFixture({
+  nodes = [{ role: 'textbox', name: 'Search', backendDOMNodeId: 21 }],
+  actions = ['browser_fill', 'browser_tab_activate'],
+} = {}) {
+  const approvals = createBrowserControlApprovalStore();
+  const refs = createBrowserControlRefStore();
+  const scope = {
+    controllerId: 'background-test', leaseOwnerId: 'background-test', leaseId: 'lease',
+    leaseGeneration: 1, tabId: 7, frameId: 0, documentGeneration: 1,
+  };
+  refs.replace({ ...scope, nodes });
+  const calls = [];
+  const adapter = {
+    contract: { enabled: true, actions },
+    inspect: async () => ({ currentUrl: 'https://example.test/start', hasUnsavedContent: false }),
+    execute: async (action, args) => { calls.push({ action, args }); return { status: 'filled' }; },
+  };
+  const executor = createBrowserControlExecutor({ adapter, refs, approvals });
+  return { approvals, scope, calls, executor };
+}
+
+function fillFrame(commandId, args) {
+  return {
+    command_id: commandId, action: 'browser_fill', arguments: args,
+    tab_id: 7, frame_id: 0, document_generation: 1,
+  };
+}
+
+test('auto-approve runs a plain fill in a background task tab without an approval request', async () => {
+  const { approvals, scope, calls, executor } = autoApproveExecutorFixture();
+  const result = await executor.execute(
+    fillFrame('cmd-fill-auto', { ref: '@e1', value: 'shoes' }),
+    { scope, backgroundTask: true, autoApprove: true },
+  );
+  assert.equal(result.ok, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].action, 'browser_fill');
+  assert.equal(approvals.pending().length, 0);
+});
+
+test('without auto-approve, a fill still waits on the card', async () => {
+  for (const context of [
+    {},
+    { backgroundTask: true },
+    { backgroundTask: true, autoApprove: false },
+  ]) {
+    const { approvals, scope, calls, executor } = autoApproveExecutorFixture();
+    const run = executor.execute(fillFrame('cmd-fill-card', { ref: '@e1', value: 'shoes' }), { scope, ...context });
+    await waitFor(() => approvals.pending().length === 1);
+    const [request] = approvals.pending();
+    assert.equal(request.action, 'browser_fill');
+    assert.equal(calls.length, 0);
+    approvals.cancelRequest(request.approvalId, 'approval_denied');
+    const result = await run;
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'approval_denied');
+    assert.equal(calls.length, 0);
+  }
+});
+
+test('auto-approve also runs a plain fill in an attached tab, with no approval request', async () => {
+  const { approvals, scope, calls, executor } = autoApproveExecutorFixture();
+  const result = await executor.execute(
+    fillFrame('cmd-fill-attached', { ref: '@e1', value: 'shoes' }),
+    { scope, autoApprove: true },
+  );
+  assert.equal(result.ok, true);
+  assert.equal(calls.length, 1);
+  assert.equal(approvals.pending().length, 0);
+});
+
+test('auto-approve still blocks filling a password field', async () => {
+  const { approvals, scope, calls, executor } = autoApproveExecutorFixture({
+    nodes: [{ role: 'textbox', name: 'Password', inputType: 'password', backendDOMNodeId: 13 }],
+  });
+  const result = await executor.execute(
+    fillFrame('cmd-fill-password-auto', { ref: '@e1', value: 'secret' }),
+    { scope, backgroundTask: true, autoApprove: true },
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.error.code, 'sensitive_action_blocked');
+  assert.equal(calls.length, 0);
+  assert.equal(approvals.pending().length, 0);
+});
+
+test('auto-approve never skips the approval for browser_tab_activate', async () => {
+  const { approvals, scope, calls, executor } = autoApproveExecutorFixture();
+  const run = executor.execute({
+    command_id: 'cmd-activate-auto', action: 'browser_tab_activate', arguments: { tab_id: 7 },
+    tab_id: 7, frame_id: 0, document_generation: 1,
+  }, { scope, backgroundTask: true, autoApprove: true });
+  await waitFor(() => approvals.pending().length === 1);
+  const [request] = approvals.pending();
+  assert.equal(request.action, 'browser_tab_activate');
+  approvals.cancelRequest(request.approvalId, 'approval_denied');
+  const result = await run;
+  assert.equal(result.ok, false);
+  assert.equal(calls.length, 0);
+});
+
+async function backgroundActionHarness({ autoApprove = false } = {}) {
+  const settings = {
+    connectionTransport: 'local-api', gatewayUrl: 'http://127.0.0.1:8642', apiKey: 'test-key',
+    ...(autoApprove ? { autoApproveTaskTabs: true } : {}),
+  };
+  const saved = {
+    hermesBrowserSettings: settings,
+    [BACKGROUND_BROWSER_CONSENT]: await backgroundBrowserConsentIdentity(settings),
+  };
+  const opened = {
+    id: 31, windowId: 1, status: 'complete', url: 'https://example.test/task', title: 'Task',
+    active: false, incognito: false,
+  };
+  const replies = new Map();
+  let receive;
+  let capabilities = [];
+  const contexts = [];
+  const controller = createBackgroundTaskBrowser({
+    browserApi: {
+      storage: { local: { get: async () => structuredClone(saved) } },
+      alarms: { create() {}, clear() {} },
+      windows: { getLastFocused: async () => ({ id: 1, type: 'normal' }), get: async () => ({ id: 1, type: 'normal' }) },
+      tabs: {
+        create: async () => ({ ...opened }),
+        group: async () => 2,
+        update: async (id, patch = {}) => ({ ...opened, ...patch, id }),
+        get: async () => ({ ...opened }),
+        query: async () => [],
+      },
+      tabGroups: { update: async () => {} },
+    },
+    connector: {
+      async connect({ identity, onFrame }) {
+        capabilities = identity.capabilities;
+        receive = onFrame;
+        return { close() {}, heartbeat: async () => {}, send({ params }) { replies.get(params.command_id)?.resolve(params); } };
+      },
+    },
+    runtime: {
+      async execute(frame, context) {
+        contexts.push({ action: frame.action, autoApprove: context.autoApprove === true });
+        return { ok: true, result: { status: 'ok' } };
+      },
+      releaseTab() {},
+    },
+  });
+  function command(id, action, args) {
+    const reply = deferred();
+    replies.set(id, reply);
+    receive({ method: 'browser.controller.command', params: {
+      command_id: id, background_session: 'auto-approve-session', action, arguments: args,
+    } });
+    return reply.promise;
+  }
+  await controller.sync();
+  const created = await command('open', 'browser_tab_create', { url: opened.url });
+  return { controller, saved, capabilities, contexts, command, created, opened };
+}
+
+test('background task mode advertises browser_batch', async () => {
+  const { capabilities } = await backgroundActionHarness();
+  assert.equal(capabilities.includes('browser_batch'), true);
+  assert.equal(capabilities.includes('browser_tab_activate'), false);
+});
+
+test('the autoApproveTaskTabs setting reaches the runtime and re-reads on change', async () => {
+  const { controller, saved, contexts, command, opened } = await backgroundActionHarness({ autoApprove: true });
+  const first = await command('fill-auto', 'browser_fill', { ref: '@e1', value: 'shoes', tab_id: opened.id });
+  assert.equal(first.ok, true);
+  assert.deepEqual(contexts.at(-1), { action: 'browser_fill', autoApprove: true });
+
+  saved.hermesBrowserSettings = { ...saved.hermesBrowserSettings, autoApproveTaskTabs: false };
+  await controller.settingsChanged({ hermesBrowserSettings: { oldValue: { autoApproveTaskTabs: true } } });
+  const second = await command('fill-card', 'browser_fill', { ref: '@e1', value: 'shoes', tab_id: opened.id });
+  assert.equal(second.ok, true);
+  assert.deepEqual(contexts.at(-1), { action: 'browser_fill', autoApprove: false });
+});

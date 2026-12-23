@@ -1287,6 +1287,18 @@
     "message": "อนุญาตการควบคุม",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "ให้ Hermes คลิก พิมพ์ เลือกตัวเลือก และนำทางในแท็บงานที่มันเปิดโดยไม่ต้องถามทุกครั้ง ช่องรหัสผ่าน การชำระเงิน และรหัสจะยังถูกบล็อก แท็บที่คุณแนบเองไม่ได้รับผลกระทบ",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "อนุมัติการกระทำในแท็บงานโดยอัตโนมัติ",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "ไม่สามารถบันทึกการอนุมัติอัตโนมัติสำหรับแท็บงานได้",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "อนุญาตให้งานในโปรไฟล์ Hermes ภายในเครื่องนี้ รวมถึงงานจากแอปส่งข้อความ เปิดและควบคุมกลุ่มแท็บ Chrome ของตัวเองได้โดยไม่ต้องแนบแท็บ",
     "description": "Runtime interface message browser_control.background_help"

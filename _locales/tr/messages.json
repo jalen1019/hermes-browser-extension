@@ -1287,6 +1287,18 @@
     "message": "Denetimi yetkilendir",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Hermes'in açtığı görev sekmelerinde her seferinde sormadan tıklamasına, yazmasına, seçenek seçmesine ve gezinmesine izin verin. Parola, ödeme ve kod alanları engellenmeye devam eder. Kendi eklediğiniz sekmeler etkilenmez.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "Görev sekmesi işlemlerini otomatik onayla",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "Görev sekmeleri için otomatik onay kaydedilemedi.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "Mesajlaşma uygulamalarından gelenler de dahil olmak üzere bu yerel Hermes profilindeki görevlerin, sekme bağlamadan kendi Chrome sekme gruplarını açmasına ve yönetmesine izin verin.",
     "description": "Runtime interface message browser_control.background_help"

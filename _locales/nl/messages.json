@@ -1287,6 +1287,18 @@
     "message": "Bediening autoriseren",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Laat Hermes klikken, typen, opties kiezen en navigeren in de taaktabbladen die hij heeft geopend zonder elke keer te vragen. Wachtwoord-, betaal- en codevelden blijven geblokkeerd. Tabbladen die je zelf hebt gekoppeld, worden niet beïnvloed.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "Acties in taaktabbladen automatisch goedkeuren",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "Automatisch goedkeuren voor taaktabbladen kon niet worden opgeslagen.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "Sta taken op dit lokale Hermes-profiel, ook vanuit berichtenapps, toe hun eigen Chrome-tabbladgroepen te openen en te bedienen zonder ze te koppelen.",
     "description": "Runtime interface message browser_control.background_help"

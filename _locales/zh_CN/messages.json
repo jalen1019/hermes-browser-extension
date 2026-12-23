@@ -1287,6 +1287,18 @@
     "message": "授权控制",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "允许 Hermes 在其打开的任务标签页中直接点击、输入、选择选项和导航，无需每次都询问。密码、支付和验证码字段仍会被阻止。你自己附加的标签页不受影响。",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "自动批准任务标签页操作",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "无法保存任务标签页的自动批准设置。",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "允许此本机 Hermes 配置中的任务（包括飞书等消息应用）创建和控制自己的 Chrome 标签组，无需逐次 Attach。",
     "description": "Runtime interface message browser_control.background_help"

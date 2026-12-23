@@ -1287,6 +1287,18 @@
     "message": "Autorizza controllo",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Consenti a Hermes di fare clic, digitare, scegliere opzioni e navigare nelle schede delle attività che ha aperto senza chiedere ogni volta. I campi password, pagamento e codice restano bloccati. Le schede che hai collegato tu non sono interessate.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "Approva automaticamente le azioni nelle schede delle attività",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "Impossibile salvare l'approvazione automatica per le schede delle attività.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "Consenti alle attività di questo profilo Hermes locale, anche da app di messaggistica, di aprire e controllare i propri gruppi di schede Chrome senza collegarli.",
     "description": "Runtime interface message browser_control.background_help"

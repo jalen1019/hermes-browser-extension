@@ -1287,6 +1287,18 @@
     "message": "Autoryzuj kontrolę",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Pozwól Hermesowi klikać, wpisywać, wybierać opcje i nawigować na kartach zadań, które otworzył, bez pytania za każdym razem. Pola hasła, płatności i kodu pozostają zablokowane. Karty, które dołączyłeś samodzielnie, nie są objęte tą zmianą.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "Automatycznie zatwierdzaj działania na kartach zadań",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "Nie udało się zapisać automatycznego zatwierdzania dla kart zadań.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "Zezwól zadaniom tego lokalnego profilu Hermes, w tym zadaniom z komunikatorów, otwierać i obsługiwać własne grupy kart Chrome bez dołączania.",
     "description": "Runtime interface message browser_control.background_help"

@@ -38,6 +38,10 @@ const POST_ACTION_ACTIONS = new Set([
 // Probes that only need the tab URL, not the unsaved-content page script.
 const URL_ONLY_PROBE_ACTIONS = new Set(['browser_snapshot', 'browser_scroll', 'browser_screenshot', 'browser_back']);
 const APPROVALS_RECHECK_ACTIONS = new Set(['browser_click', 'browser_drag', 'browser_fill', 'browser_press', 'browser_select', 'browser_type']);
+// Page-editing actions an explicitly opted-in background task tab may run without
+// an approval card. Tab switches/closes, drag, hover, screenshots and privileged
+// actions are never auto-approved.
+const AUTO_APPROVABLE_ACTIONS = new Set(['browser_click', 'browser_fill', 'browser_navigate', 'browser_press', 'browser_select', 'browser_type']);
 // The broker cancels a command at 30 s; the approval wait must end first.
 const APPROVAL_WAIT_CAP_MS = 28_000;
 const APPROVAL_TIMEOUT_MESSAGE = 'Waiting for your approval in the Hermes panel timed out.';
@@ -659,7 +663,7 @@ export function createBrowserControlExecutor({
   async function execute(frame = {}, context = {}) {
     const {
       scope: rawScope = {}, signal: callerSignal, leasedTabIds = [], ownedTabIds = [], currentWindowId = null,
-      currentDocumentGeneration = null, snapshotBudget = '', controlHalted = null,
+      currentDocumentGeneration = null, snapshotBudget = '', controlHalted = null, autoApprove = false,
     } = context;
     let scope = normalizedScope(rawScope);
     if (!frameMatchesScope(frame, scope)) return errorOutcome('scope_mismatch', 'The command no longer matches the owned tab document.');
@@ -991,7 +995,10 @@ export function createBrowserControlExecutor({
           policy.message || BLOCKED_MESSAGES[policy.reason] || policy.reason || 'This action is blocked.',
         );
       }
-      if (policy.risk === BROWSER_CONTROL_RISKS.APPROVAL) {
+      // Only the six page-editing actions skip the approval wait, and only when
+      // the opt-in setting is on. BLOCKED above always wins.
+      const autoApproved = autoApprove === true && AUTO_APPROVABLE_ACTIONS.has(action);
+      if (!autoApproved && policy.risk === BROWSER_CONTROL_RISKS.APPROVAL) {
         const approval = {
           approvalId: stepApprovalId || compact(frame.approval_id || frame.command_id, 160),
           approvalNonce: stepApprovalNonce || compact(frame.approval_nonce || frame.approval_id || frame.command_id, 160),

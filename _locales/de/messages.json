@@ -1287,6 +1287,18 @@
     "message": "Steuerung autorisieren",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Erlaube Hermes, in den von ihm geöffneten Aufgaben-Tabs zu klicken, zu tippen, Optionen auszuwählen und zu navigieren, ohne jedes Mal zu fragen. Passwort-, Zahlungs- und Codefelder bleiben gesperrt. Tabs, die du selbst angehängt hast, sind nicht betroffen.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "Aktionen in Aufgaben-Tabs automatisch genehmigen",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "Automatische Genehmigung für Aufgaben-Tabs konnte nicht gespeichert werden.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "Aufgaben dieses lokalen Hermes-Profils, auch aus Messenger-Apps, dürfen eigene Chrome-Tabgruppen ohne vorheriges Anhängen öffnen und steuern.",
     "description": "Runtime interface message browser_control.background_help"

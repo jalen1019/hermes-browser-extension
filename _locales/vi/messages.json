@@ -1287,6 +1287,18 @@
     "message": "Cho phép điều khiển",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Cho phép Hermes nhấp, nhập liệu, chọn tùy chọn và điều hướng trong các thẻ tác vụ mà nó đã mở mà không cần hỏi mỗi lần. Các trường mật khẩu, thanh toán và mã vẫn bị chặn. Các thẻ bạn tự đính kèm không bị ảnh hưởng.",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "Tự động phê duyệt thao tác trong thẻ tác vụ",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "Không thể lưu phê duyệt tự động cho thẻ tác vụ.",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "Cho phép tác vụ trên hồ sơ Hermes cục bộ này, kể cả từ ứng dụng nhắn tin, mở và điều khiển nhóm thẻ Chrome riêng mà không cần gắn thẻ.",
     "description": "Runtime interface message browser_control.background_help"

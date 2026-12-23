@@ -1287,6 +1287,18 @@
     "message": "नियंत्रण अधिकृत करें",
     "description": "Runtime interface message browser_control.authorize"
   },
+  "runtime_browser_control_auto_approve_help": {
+    "message": "Hermes को उसके द्वारा खोले गए कार्य टैब में हर बार पूछे बिना क्लिक करने, टाइप करने, विकल्प चुनने और नेविगेट करने दें। पासवर्ड, भुगतान और कोड फ़ील्ड अवरुद्ध रहते हैं। आपके द्वारा स्वयं अटैच किए गए टैब प्रभावित नहीं होते।",
+    "description": "Runtime interface message browser_control.auto_approve_help"
+  },
+  "runtime_browser_control_auto_approve_label": {
+    "message": "कार्य टैब क्रियाओं को स्वतः स्वीकृत करें",
+    "description": "Runtime interface message browser_control.auto_approve_label"
+  },
+  "runtime_browser_control_auto_approve_save_error": {
+    "message": "कार्य टैब के लिए स्वतः स्वीकृति सहेजी नहीं जा सकी।",
+    "description": "Runtime interface message browser_control.auto_approve_save_error"
+  },
   "runtime_browser_control_background_help": {
     "message": "इस स्थानीय Hermes प्रोफ़ाइल के कार्यों को, मैसेजिंग ऐप वाले कार्यों सहित, बिना अटैच किए अपने Chrome टैब समूह खोलने और नियंत्रित करने दें।",
     "description": "Runtime interface message browser_control.background_help"
